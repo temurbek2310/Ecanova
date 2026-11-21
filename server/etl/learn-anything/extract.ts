@@ -12,6 +12,8 @@
 //     "license": "<licence the content is used under>",
 //     "attribution": "<attribution text to show>",
 //     "author": "<optional creator>",
+//     "publisher": "<optional publisher platform; defaults to learn-anything.xyz>",
+//     "aiAssisted": false, "aiModel": null,   // optional: was the source-language text AI-written?
 //     "commercialAllowed": true, "adaptationAllowed": true, "translationAllowed": true
 //   },
 //   "topics": [{
@@ -41,6 +43,11 @@ export interface SourceMetadata {
   license: string;
   attribution: string;
   author: string | null;
+  /** Publisher platform for provenance; null means the learn-anything.xyz default. */
+  publisher: string | null;
+  /** Whether the source-language (EN) text was AI-written; recorded on the EN edition. */
+  aiAssisted: boolean;
+  aiModel: string | null;
   commercialAllowed: boolean;
   adaptationAllowed: boolean;
   translationAllowed: boolean;
@@ -150,12 +157,17 @@ function httpUrl(value: string | null, where: string): string | null {
 function parseSource(raw: unknown): SourceMetadata {
   if (!isObject(raw)) throw new ExtractError('"source" licence/source metadata is required.');
   const where = 'source';
+  const aiAssisted = raw.aiAssisted ?? false;
+  if (typeof aiAssisted !== 'boolean') throw new ExtractError(`${where}: "aiAssisted" must be true or false.`);
   return {
     name: str(raw, 'name', where),
     url: httpUrl(str(raw, 'url', where), where)!,
     license: str(raw, 'license', where),
     attribution: str(raw, 'attribution', where),
     author: optStr(raw, 'author', where),
+    publisher: optStr(raw, 'publisher', where),
+    aiAssisted,
+    aiModel: optStr(raw, 'aiModel', where),
     commercialAllowed: bool(raw, 'commercialAllowed', where),
     adaptationAllowed: bool(raw, 'adaptationAllowed', where),
     translationAllowed: bool(raw, 'translationAllowed', where),

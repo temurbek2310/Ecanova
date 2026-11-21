@@ -208,7 +208,7 @@ function buildProvenance(
     sourceTitle: topic.title,
     authorCreator: source.author ?? source.name,
     originalUrl: topic.url ?? source.url,
-    publisherPlatform: PUBLISHER_PLATFORM,
+    publisherPlatform: source.publisher ?? PUBLISHER_PLATFORM,
     licenseBasis: source.license,
     attributionText: source.attribution,
     commercialAllowed: source.commercialAllowed,
@@ -243,7 +243,7 @@ function buildEnglishEdition(topic: ExtractedTopic, source: SourceMetadata): Tra
     outcomes: modules.map((m) => m.title),
     completionRules: COPY.en.completion,
     passingScorePercent: DEFAULT_PASSING_SCORE,
-    provenance: buildProvenance(topic, source, { aiAssisted: false, aiModel: null }),
+    provenance: buildProvenance(topic, source, { aiAssisted: source.aiAssisted, aiModel: source.aiModel }),
     modules,
   });
 }

@@ -104,6 +104,32 @@ test('transform: Track -> Module -> Lesson structure with EN and supplied UZ dra
   assert.deepEqual(algebra.editions.map((e) => e.locale), ['en'], 'no UZ text supplied -> EN only');
 });
 
+test('transform: provenance publisher and source-language AI use come from the source block', () => {
+  const defaults = transformLearnAnything(parseLearnAnythingExport(rawFixture())).courses[0].editions[0];
+  assert.equal(defaults.provenance.publisherPlatform, 'learn-anything.xyz');
+  assert.equal(defaults.provenance.aiAssisted, false);
+  assert.equal(defaults.provenance.aiModel, null);
+
+  const original = rawFixture();
+  delete original.topics[0].url;
+  Object.assign(original.source, {
+    url: 'https://example.org/own-curriculum',
+    publisher: 'Example Original Publication',
+    aiAssisted: true,
+    aiModel: 'example-writer-model',
+  });
+  const [en, uz] = transformLearnAnything(parseLearnAnythingExport(original)).courses[0].editions;
+  assert.equal(en.provenance.publisherPlatform, 'Example Original Publication');
+  assert.equal(en.provenance.aiAssisted, true, 'AI-written source-language text is flagged on the EN edition');
+  assert.equal(en.provenance.aiModel, 'example-writer-model');
+  assert.equal(en.provenance.originalUrl, 'https://example.org/own-curriculum');
+  assert.equal(uz.provenance.aiModel, 'example-model', 'the UZ edition keeps its own translation model');
+
+  const badFlag = rawFixture();
+  badFlag.source.aiAssisted = 'yes';
+  assert.throws(() => parseLearnAnythingExport(badFlag), /source: "aiAssisted"/);
+});
+
 test('transform: Uzbek is never filled with English or partial translations', async () => {
   const partial = rawFixture();
   delete partial.topics[0].translations.uz.lessons.ppf;
