@@ -267,6 +267,8 @@
     "policyCertificatesTitle": "Kurs sertifikatlari",
     "policyEditorialTitle": "Tahririyat va AI javobgarligi",
     "policyEditorialBody": "Ingliz va o‘zbek nashrlari alohida yoziladi va tekshiriladi. AI vositalari qoralama tayyorlashda yordam berishi mumkin, biroq har bir chop etilgan dars va test inson — fan, til va huquq muharrirlari tasdig‘idan o‘tadi.",
+    "policySupportTitle": "Yordam va aloqa",
+    "policySupportBody": "Savol, xatolik haqida xabar yoki ma’lumot so‘rovi bormi? Bizga yozing:",
     "security": {
       "title": "Hisob xavfsizligi",
       "subtitle": "Parol va tizimga kirish maʼlumotlarini boshqarish",
@@ -549,7 +551,13 @@
     "notChecked": "Hali tekshirilmagan",
     "skipped": "O‘tkazib yuborilgan",
     "takeCheck": "Tekshiruvdan o‘tish",
-    "retakeCheck": "Qayta topshirish"
+    "retakeCheck": "Qayta topshirish",
+    "reviewHeading": "Javoblar tahlili",
+    "yourAnswer": "Sizning javobingiz",
+    "correctAnswer": "To‘g‘ri javob",
+    "correctMark": "To‘g‘ri",
+    "incorrectMark": "Noto‘g‘ri",
+    "notAnswered": "Javob berilmagan"
   },
   "dataState": {
     "catalogErrorTitle": "Kurslar katalogi mavjud emas",

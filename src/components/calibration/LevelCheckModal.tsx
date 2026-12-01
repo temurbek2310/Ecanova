@@ -2,13 +2,13 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Gauge, X } from 'lucide-react';
+import { ArrowRight, Check, Gauge, X } from 'lucide-react';
 import type { CourseCatalogItem, LocaleCode, Subject } from '../../shared/types';
 import { formatTemplate, t } from '../../lib/i18n';
 import {
   calculatePlacementLevel,
   getLevelCheckCopy,
-  getLevelCheckQuestions,
+  selectLevelCheckQuestions,
   getRecommendedCourses,
   gradeLevelCheckSelections,
   localizeText,
@@ -60,7 +60,9 @@ export const LevelCheckModal: React.FC<LevelCheckModalProps> = ({
   const copy = getLevelCheckCopy(locale);
   const strings = t(locale);
   const subjectLabel = strings.subjects[subject];
-  const questions = useMemo(() => getLevelCheckQuestions(subject), [subject]);
+  // A fresh seed per opening serves a different 2-per-tier mix on every retake.
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const questions = useMemo(() => selectLevelCheckQuestions(subject, seed), [subject, seed]);
 
   const [stage, setStage] = useState<Stage>(pendingCourse ? 'intro' : 'quiz');
   const [index, setIndex] = useState(0);
@@ -110,7 +112,7 @@ export const LevelCheckModal: React.FC<LevelCheckModalProps> = ({
   const handleNext = useCallback(() => {
     if (!question || selected === undefined || !stepVisible) return;
     if (isLast) {
-      const placement = calculatePlacementLevel(gradeLevelCheckSelections(subject, selections));
+      const placement = calculatePlacementLevel(gradeLevelCheckSelections(subject, selections, questions));
       onStateChange(saveLevelCheckResult(userId, subject, placement));
       setResult(placement);
       setStage('result');
@@ -121,7 +123,7 @@ export const LevelCheckModal: React.FC<LevelCheckModalProps> = ({
       setIndex((i) => i + 1);
       setStepVisible(true);
     }, 140);
-  }, [isLast, onStateChange, question, selected, selections, stepVisible, subject, userId]);
+  }, [isLast, onStateChange, question, questions, selected, selections, stepVisible, subject, userId]);
 
   const handleStartRecommended = useCallback(() => {
     const top = recommendations[0];
@@ -379,6 +381,48 @@ export const LevelCheckModal: React.FC<LevelCheckModalProps> = ({
                     </div>
                   );
                 })}
+              </div>
+
+              <div className="mt-5" data-testid="level-check-review">
+                <h3 className="text-sm font-bold text-ink">{copy.reviewHeading}</h3>
+                <ol className="mt-2 grid gap-2">
+                  {questions.map((q, qi) => {
+                    const chosen = selections[q.id];
+                    const isCorrect = chosen === q.correctIndex;
+                    return (
+                      <li
+                        key={q.id}
+                        data-testid={`level-check-review-${q.id}`}
+                        className="rounded-lg border-2 border-slate-500 bg-white/55 p-3 text-xs dark:border-[#222B3D] dark:bg-[#080B14]/60"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-bold text-ink">
+                            {qi + 1}. {localizeText(q.prompt, locale)}
+                          </p>
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-extrabold uppercase ${
+                              isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
+                            }`}
+                          >
+                            {isCorrect ? <Check className="h-3 w-3" aria-hidden="true" /> : <X className="h-3 w-3" aria-hidden="true" />}
+                            {isCorrect ? copy.correctMark : copy.incorrectMark}
+                          </span>
+                        </div>
+                        {!isCorrect && (
+                          <p className="mt-1 text-slate-600 dark:text-slate-400">
+                            {copy.yourAnswer}:{' '}
+                            {chosen === undefined ? copy.notAnswered : localizeText(q.options[chosen], locale)}
+                          </p>
+                        )}
+                        <p className="mt-1 text-ink">
+                          <span className="font-semibold">{copy.correctAnswer}:</span>{' '}
+                          {localizeText(q.options[q.correctIndex], locale)}
+                        </p>
+                        <p className="mt-1 text-slate-700 dark:text-slate-300">{localizeText(q.explanation, locale)}</p>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
 
               <div className="mt-5">

@@ -267,6 +267,8 @@
     "policyCertificatesTitle": "Course Certificates",
     "policyEditorialTitle": "Editorial & AI Accountability",
     "policyEditorialBody": "English and Uzbek editions are authored and reviewed separately. AI tools may assist drafting, but every published lesson and assessment requires human subject, language, and rights approval.",
+    "policySupportTitle": "Support & Contact",
+    "policySupportBody": "Questions, bug reports or data requests? Write to us at",
     "security": {
       "title": "Account Security",
       "subtitle": "Manage your password and sign-in credentials",
@@ -549,7 +551,13 @@
     "notChecked": "Not checked yet",
     "skipped": "Skipped",
     "takeCheck": "Take Check",
-    "retakeCheck": "Retake Check"
+    "retakeCheck": "Retake Check",
+    "reviewHeading": "Review your answers",
+    "yourAnswer": "Your answer",
+    "correctAnswer": "Correct answer",
+    "correctMark": "Correct",
+    "incorrectMark": "Incorrect",
+    "notAnswered": "No answer"
   },
   "dataState": {
     "catalogErrorTitle": "Course catalog unavailable",

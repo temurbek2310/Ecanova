@@ -67,7 +67,8 @@ type FooterAction =
   | 'command'
   | 'community'
   | 'github'
-  | 'certificates';
+  | 'certificates'
+  | 'support';
 
 interface FooterColumn {
   title: string;
@@ -350,6 +351,7 @@ const COPY: Record<LocaleCode, LandingCopy> = {
             { label: 'Community', action: 'community' },
             { label: 'GitHub', action: 'github' },
             { label: 'Verified Certificates', action: 'certificates' },
+            { label: 'support@econova-app.uz', action: 'support' },
           ],
         },
       ],
@@ -538,6 +540,7 @@ const COPY: Record<LocaleCode, LandingCopy> = {
             { label: 'Hamjamiyat markazi', action: 'community' },
             { label: 'GitHub', action: 'github' },
             { label: 'Tasdiqlangan sertifikatlar', action: 'certificates' },
+            { label: 'support@econova-app.uz', action: 'support' },
           ],
         },
       ],
@@ -1561,6 +1564,8 @@ export function LandingPage({
         return { href: GITHUB_URL, target: '_blank', rel: 'noopener noreferrer' };
       case 'community':
         return { href: '/community' };
+      case 'support':
+        return { href: 'mailto:support@econova-app.uz' };
     }
   };
 

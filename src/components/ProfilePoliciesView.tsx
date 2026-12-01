@@ -1351,6 +1351,20 @@ export const ProfilePoliciesView: React.FC<ProfilePoliciesViewProps> = ({
             <h3 className="font-semibold text-ink">{strings.profile.policyEditorialTitle}</h3>
             <p className="mt-1">{strings.profile.policyEditorialBody}</p>
           </div>
+          <div className="rounded-lg border-2 border-slate-500 bg-white/40 p-4 backdrop-blur-md dark:border-[#222B3D] dark:bg-[#080B14]/55 md:col-span-2">
+            <h3 className="font-semibold text-ink">{strings.profile.policySupportTitle}</h3>
+            <p className="mt-1">
+              {strings.profile.policySupportBody}{' '}
+              <a
+                href="mailto:support@econova-app.uz"
+                className="inline-flex items-center gap-1 font-semibold text-theme-cyan underline underline-offset-2"
+                data-testid="support-email-link"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                support@econova-app.uz
+              </a>
+            </p>
+          </div>
         </div>
         </div>
       </section>

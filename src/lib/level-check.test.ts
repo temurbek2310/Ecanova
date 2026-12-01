@@ -18,6 +18,7 @@ import {
   levelCheckStorageKey,
   markLevelCheckSkipped,
   resetSubjectLevelCheck,
+  selectLevelCheckQuestions,
   saveLevelCheckResult,
   shouldPromptLevelCheck,
   type LevelCheckAnswer,
@@ -66,23 +67,77 @@ function enrollment(courseId: string): EnrollmentRecord {
 
 // ---------------------------------------------------------------- question bank
 
-test('question bank has 6 questions per subject (2 per tier) with 4 localized options', () => {
-  assert.equal(LEVEL_CHECK_QUESTIONS.length, 18);
+test('question bank has 12 questions per subject (4 per tier) with explanations in en/uz/ru', () => {
+  assert.equal(LEVEL_CHECK_QUESTIONS.length, 36);
   for (const subject of LEVEL_CHECK_SUBJECTS) {
     const qs = getLevelCheckQuestions(subject);
-    assert.equal(qs.length, 6, subject);
+    assert.equal(qs.length, 12, subject);
     for (const tier of [1, 2, 3] as const) {
-      assert.equal(qs.filter((q) => q.tier === tier).length, 2, `${subject} tier ${tier}`);
+      assert.equal(qs.filter((q) => q.tier === tier).length, 4, `${subject} tier ${tier}`);
     }
     for (const q of qs) {
       assert.equal(q.options.length, 4);
-      for (const text of [q.prompt, ...q.options]) {
+      for (const text of [q.prompt, q.explanation, ...q.options]) {
         assert.ok(text.en && text.uz && text.ru, `${q.id} missing locale text`);
       }
+      assert.ok(q.explanation.en.length > 20 && q.explanation.uz.length > 20 && q.explanation.ru.length > 20, q.id);
       assert.ok(q.correctIndex >= 0 && q.correctIndex <= 3);
+      assert.equal(new Set(q.options.map((o) => o.en)).size, 4, `${q.id} has duplicate options`);
     }
   }
-  assert.equal(new Set(LEVEL_CHECK_QUESTIONS.map((q) => q.id)).size, 18, 'ids are unique');
+  assert.equal(new Set(LEVEL_CHECK_QUESTIONS.map((q) => q.id)).size, 36, 'ids are unique');
+});
+
+test('correct answers are spread across all four option positions', () => {
+  for (const subject of LEVEL_CHECK_SUBJECTS) {
+    const used = new Set(getLevelCheckQuestions(subject).map((q) => q.correctIndex));
+    assert.ok(used.size >= 3, `${subject} uses only ${used.size} answer positions`);
+  }
+});
+
+// ---------------------------------------------------------------- selection
+
+test('selectLevelCheckQuestions serves 2 distinct questions per tier, ordered Foundation → Advanced', () => {
+  for (const subject of LEVEL_CHECK_SUBJECTS) {
+    for (const seed of [1, 7, 42, 2024, 999999]) {
+      const picked = selectLevelCheckQuestions(subject, seed);
+      assert.equal(picked.length, 6);
+      assert.deepEqual(picked.map((q) => q.tier), [1, 1, 2, 2, 3, 3]);
+      assert.equal(new Set(picked.map((q) => q.id)).size, 6);
+      assert.ok(picked.every((q) => q.subject === subject));
+    }
+  }
+});
+
+test('selection is deterministic per seed and varies across seeds', () => {
+  const ids = (seed: number) => selectLevelCheckQuestions('Economics', seed).map((q) => q.id).join(',');
+  assert.equal(ids(5), ids(5));
+  const variants = new Set([1, 2, 3, 4, 5, 6, 7, 8].map(ids));
+  assert.ok(variants.size > 1, 'different seeds should produce different mixes');
+});
+
+test('selection avoids previously served questions when the tier has enough others', () => {
+  const first = selectLevelCheckQuestions('Business', 3);
+  const second = selectLevelCheckQuestions('Business', 4, first.map((q) => q.id));
+  assert.equal(second.length, 6);
+  assert.equal(second.filter((q) => first.some((f) => f.id === q.id)).length, 0);
+});
+
+test('selection falls back to avoided questions rather than returning short', () => {
+  const all = getLevelCheckQuestions('Mathematics').map((q) => q.id);
+  assert.equal(selectLevelCheckQuestions('Mathematics', 9, all).length, 6);
+});
+
+test('grading only the served questions ignores unserved ones', () => {
+  const served = selectLevelCheckQuestions('Mathematics', 11);
+  const allCorrect = Object.fromEntries(served.map((q) => [q.id, q.correctIndex]));
+  const answers6 = gradeLevelCheckSelections('Mathematics', allCorrect, served);
+  assert.equal(answers6.length, 6);
+  const r = calculatePlacementLevel(answers6);
+  assert.equal(r.level, 'Advanced');
+  assert.equal(r.total, 6);
+  // Unanswered served questions count as incorrect.
+  assert.equal(calculatePlacementLevel(gradeLevelCheckSelections('Mathematics', {}, served)).score, 0);
 });
 
 // ---------------------------------------------------------------- scoring
